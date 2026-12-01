@@ -1,99 +1,15 @@
 [
  {
-  "name": "b1_ru_feed",
+  "name": "ab_B_ru_feed",
   "fonts": {
-   "Nunito ExtraLight": 109
+   "Nunito ExtraLight": 131
   },
   "overflow": []
  },
  {
-  "name": "b2_ru_feed",
+  "name": "leaflet_ru",
   "fonts": {
-   "Nunito ExtraLight": 217
-  },
-  "overflow": []
- },
- {
-  "name": "b3_ru_feed",
-  "fonts": {
-   "Nunito ExtraLight": 147
-  },
-  "overflow": []
- },
- {
-  "name": "b1_ru_story",
-  "fonts": {
-   "Nunito ExtraLight": 109
-  },
-  "overflow": []
- },
- {
-  "name": "b2_ru_story",
-  "fonts": {
-   "Nunito ExtraLight": 217
-  },
-  "overflow": []
- },
- {
-  "name": "b3_ru_story",
-  "fonts": {
-   "Nunito ExtraLight": 147
-  },
-  "overflow": []
- },
- {
-  "name": "b3_ru_print",
-  "fonts": {
-   "Nunito ExtraLight": 167
-  },
-  "overflow": []
- },
- {
-  "name": "b1_kz_feed",
-  "fonts": {
-   "Nunito ExtraLight": 89
-  },
-  "overflow": []
- },
- {
-  "name": "b2_kz_feed",
-  "fonts": {
-   "Nunito ExtraLight": 207
-  },
-  "overflow": []
- },
- {
-  "name": "b3_kz_feed",
-  "fonts": {
-   "Nunito ExtraLight": 143
-  },
-  "overflow": []
- },
- {
-  "name": "b1_kz_story",
-  "fonts": {
-   "Nunito ExtraLight": 89
-  },
-  "overflow": []
- },
- {
-  "name": "b2_kz_story",
-  "fonts": {
-   "Nunito ExtraLight": 207
-  },
-  "overflow": []
- },
- {
-  "name": "b3_kz_story",
-  "fonts": {
-   "Nunito ExtraLight": 143
-  },
-  "overflow": []
- },
- {
-  "name": "b3_kz_print",
-  "fonts": {
-   "Nunito ExtraLight": 162
+   "Nunito ExtraLight": 118
   },
   "overflow": []
  }

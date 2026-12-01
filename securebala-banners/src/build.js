@@ -91,8 +91,8 @@ function b1(t, f, lang) {
 
 function b2(t, f, lang) {
   const head = kidHead(f);
-  const scale = 1.25, scrW = Math.round(522 * scale), scrH = Math.round(270 * scale);   // crop of the game screen
-  const padX = 28, padY = 24, phW = 710;
+  const scale = 1.15, scrW = Math.round(522 * scale), scrH = Math.round(270 * scale);   // crop of the game screen
+  const padX = 28, padY = 24, phW = 660;
   const phL = (1080 - phW) / 2;
   const copyEnd = f.top + f.h1 * LH1 * 2 + 36 + f.sub * LSUB * 4;
   const phT = Math.round(Math.max(copyEnd + 56, head - 400 - 18));
@@ -144,9 +144,57 @@ function b3(t, f, lang, print) {
   ${logo(true)}`, 'SecureBala 3');
 }
 
+
+// ---------------- extra creatives (v2 slides 14 and 17) ----------------
+const qrSvg = (cell) => `<svg width="${QR.length * cell}" height="${QR.length * cell}" viewBox="0 0 ${QR.length} ${QR.length}" shape-rendering="crispEdges" style="display:block">
+    <path fill="${C.ink}" d="${QR.map((r, y) => [...r].map((c, x) => c === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
+MAP.pointer = ['........PP', '........PP', '.......#..', '......#...', '.....#....', '....#.....', '...#......', '..#.......', '.#........', '#.........'];
+
+// A/B variant B: the child explains a rule, the parent listens.
+function b1B(t, f, lang) {
+  const momL = 5, head = kidHead(f);
+  const handX = kidLeft + 22 * KID, handY = spriteTop(KID, f.feet) + 31 * KID;
+  return page(f, lang, `
+  ${scene(f)}
+  <section class="copy">
+    <h1>${esc(t.head)}</h1>
+    <p class="sub">${esc(t.sub)}</p>
+    ${cta(t.cta).replace('class="cta"', 'class="cta" style="position:static;margin-top:36px"')}
+  </section>
+  ${sprite('mom.png', ADULT, momL, f.feet)}
+  ${sprite('hero0.png', KID, kidLeft, f.feet)}
+  ${at(handX - 10, handY - 10 * CELL + 10, mapAttr(MAP.pointer, CELL, { '#': C.white, P: C.pink }))}
+  <span class="stamp pf" data-fill="${C.lime}" data-outline="${C.ink}" data-cell="${CELL}"
+        style="position:absolute;left:720px;top:${head - 150}px;font-size:64px">${esc(t.stamp)}</span>
+  ${logo(false)}`, 'SecureBala A/B — B');
+}
+
+// Sticker "Білемін! Знаю!" for the child.
+function sticker(text, f, lang) {
+  return page(f, lang, `
+  <div class="pf" data-fill="${C.lime}" data-outline="${C.ink}" data-cell="20"
+       style="left:120px;top:120px;width:840px;height:840px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
+    <img class="px" src="../assets/hero0.png" alt="" style="position:static;width:${28 * 14}px;height:${40 * 14}px;margin-top:-80px">
+    <div style="font-weight:900;font-size:92px;line-height:1;color:${C.ink};text-align:center;letter-spacing:-0.01em">${esc(text)}</div>
+  </div>`, 'SecureBala sticker');
+}
+
+// A6 leaflet for the parent after the lesson, with the kindergarten QR.
+function leaflet(text, f, lang) {
+  return page(f, lang, `
+  ${scene(f)}
+  <section class="copy"><h1 style="font-size:${f.h1}px">${esc(text)}</h1>
+  <div class="pf" data-fill="${C.white}" data-outline="${C.ink}" data-cell="${CELL}"
+       style="position:relative;display:inline-block;margin-top:48px;padding:30px 30px 22px;color:${C.ink};text-align:center">
+    ${qrSvg(8)}<div style="margin-top:14px;font-weight:800;font-size:22px;line-height:1.25">infosecurebala-eng.github.io<br>/SecureBala</div></div></section>
+  ${sprite('hero0.png', KID, 360, f.feet)}
+  ${logo(false)}`, 'SecureBala leaflet');
+}
+
 // ---------------- jobs ----------------
 const jobs = [];
 for (const [code, t] of Object.entries(COPY)) {
+  if (code === 'extra') continue;
   for (const fmt of ['feed', 'story']) {
     const f = FMT[fmt];
     jobs.push({ name: `b1_${code}_${fmt}`, html: b1(t.b1, f, t.lang), f });
@@ -154,6 +202,15 @@ for (const [code, t] of Object.entries(COPY)) {
     jobs.push({ name: `b3_${code}_${fmt}`, html: b3(t.b3, f, t.lang, false), f });
   }
   jobs.push({ name: `b3_${code}_print`, html: b3(t.b3, FMT.feed, t.lang, true), f: FMT.feed, dpr: 3 });
+}
+
+{
+  const X = COPY.extra;
+  jobs.push({ name: 'ab_B_ru_feed', html: b1B(X.abB, FMT.feed, 'ru'), f: FMT.feed });
+  const SQ = { w: 1080, h: 1080 };
+  jobs.push({ name: 'sticker', html: sticker(X.sticker, SQ, 'kk'), f: SQ });
+  const A6 = { w: 1080, h: 1528, top: 80, h1: 76, sub: 40, parkTop: 1048, feet: 1478, foot: 64 };
+  jobs.push({ name: 'leaflet_ru', html: leaflet(X.leaflet, A6, 'ru'), f: A6 });
 }
 
 (async () => {

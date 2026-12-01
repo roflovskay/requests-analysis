@@ -91,6 +91,12 @@
     await document.fonts.ready;
     document.querySelectorAll('[data-map]').forEach(glyph);
     document.querySelectorAll('.pf').forEach(frame);
+    // Banner 2: keep the phone mock-up (and its toast/badge) below the subheadline, whatever its length.
+    const sub = document.querySelector('.sub'), toast = document.querySelector('.toast');
+    if (sub && toast) {
+      const shift = sub.getBoundingClientRect().bottom + 28 - toast.getBoundingClientRect().top;
+      if (shift > 0) document.querySelectorAll('.phone, .toast, .badge').forEach(el => { el.style.top = (parseFloat(el.style.top) + shift) + 'px'; });
+    }
     window.__ready = true;
   };
   window.__layout();
