@@ -258,7 +258,7 @@ const TOP = 2.45;          // content start under the dialog title
       tx(s, goalLabel, { x: x + 0.4, y: TOP + 2.35, w: 2.6, h: 0.8 }, { size: 18, color: C.soft, valign: 'middle' });
       stamp(s, x + cw - 2.4, TOP + 2.3, 2.0, 0.9, goal, { size: 34, rotate: -3 });
     });
-    hint(s, T[6].line);
+    hint(s, T[6].line.replace('Боль: 80,2% часто переживают. ', ''));   // team edit: barrier only
   }
 
   // ===== 8 NEW motivation & decision factors
@@ -349,7 +349,9 @@ const TOP = 2.45;          // content start under the dialog title
     const s = slide('Цель', 'scene_bg1.png', notesFor(9), 'План', 40);
     dialogTitle(s, T[10].title);
     const gap = 0.35, cw = (W - 2 * M - gap) / 2, ch = 2.65;
-    T[10].funnels.forEach(([name, reg, regL, act, actL], i) => {
+    // team edit (03.12): labels for the digital column
+    const funnels = T[10].funnels.map((f, i) => i === 1 ? [f[0], f[1], 'регистраций', f[3], 'активированных ' + f[4]] : f);
+    funnels.forEach(([name, reg, regL, act, actL], i) => {
       const x = M + i * (cw + gap), iw = cw - 0.6;
       panel(s, x, TOP, cw, ch);
       tx(s, name, { x: x + 0.3, y: TOP + 0.25, w: iw, h: 0.45 }, { face: F.black, size: 22, color: C.lime });
@@ -497,7 +499,7 @@ const TOP = 2.45;          // content start under the dialog title
       const x = M + i * (bw + gap);
       pbox(s, x - 0.1, TOP - 0.1, bw + 0.2, bh + 0.2, { fill: C.ink, step: 0.06 });
       s.addImage({ path: A(f), x, y: TOP, w: bw, h: bh, altText: T[17].caps[i] });
-      tx(s, T[17].caps[i], { x, y: TOP + bh + 0.15, w: bw + 0.1, h: 1.1 }, { face: F.semi, size: 18 });
+      tx(s, ['Вариант A', 'Вариант B'][i], { x, y: TOP + bh + 0.15, w: bw, h: 0.45 }, { face: F.black, size: 20, color: C.lime, align: 'center' });
     });
     const rx = M + 2 * bw + gap + 0.5, rw = W - M - rx;
     T[17].lines.forEach((l, i) => option(s, rx, TOP + i * 1.5, rw, 1.3, String(i + 1), l, { face: F.semi, size: 20 }));
@@ -506,7 +508,7 @@ const TOP = 2.45;          // content start under the dialog title
   // ===== 26-27 assumptions (reserve), three per slide
   pres.addSection({ title: 'Резерв' });
   [V2[18].blocks.slice(0, 3), V2[18].blocks.slice(3)].forEach(items => {
-    const s = slide('Резерв: допущения', null, notesFor(18), 'Резерв');
+    const s = slide('Резерв: допущения', 'scene_bg5.png', notesFor(18), 'Резерв', 30);
     dialogTitle(s, V2[18].title, { h: 1.0 });
     items.forEach((b, i) => option(s, M, 2.35 + i * 1.5, W - 2 * M, 1.3, b.n, b.text, { face: F.body, size: 20 }));
   });

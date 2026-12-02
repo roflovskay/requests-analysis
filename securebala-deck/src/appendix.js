@@ -53,7 +53,7 @@ function tableFrom(rows, opt = {}) {
         shading: { type: ShadingType.CLEAR, color: 'auto', fill: ri === 0 ? C.cobalt : (ri % 2 ? 'FFFFFF' : C.pale) },
         borders: { top: border, bottom: border, left: border, right: border },
         margins: { top: 60, bottom: 60, left: 90, right: 90 },
-        children: [new Paragraph({ children: runs(c || ' ', { size, bold: ri === 0 || undefined, color: ri === 0 ? 'FFFFFF' : C.ink }) })],
+        children: [new Paragraph({ keepNext: opt.keep && ri < rows.length - 1, keepLines: true, children: runs(c || ' ', { size, bold: ri === 0 || undefined, color: ri === 0 ? 'FFFFFF' : C.ink }) })],
       })),
     })),
   });
@@ -63,7 +63,7 @@ function blocks(list) {
   let numInst = null;
   for (const b of list) {
     if (b.type !== 'num') numInst = null;
-    if (b.type === 'table') { out.push(tableFrom(b.rows), new Paragraph({ spacing: { after: 120 }, children: [] })); continue; }
+    if (b.type === 'table') { out.push(tableFrom(b.rows, { keep: b.keep }), new Paragraph({ spacing: { after: 120 }, children: [] })); continue; }
     if (b.type === 'sub') out.push(new Paragraph({ spacing: { before: 160, after: 80 }, keepNext: true, children: runs(b.text, { color: C.cobalt }) }));
     else if (b.type === 'bullet') out.push(new Paragraph({ numbering: { reference: 'bullets', level: 0 }, spacing: { after: 60 }, children: runs(b.text) }));
     else if (b.type === 'num') {
@@ -94,9 +94,9 @@ const slide = (n, edit) => { const b = JSON.parse(JSON.stringify(V2[n].blocks));
 // §1: paragraph after «Задача рекламы» (its text is the last block of slide 2)
 const add1 = b => { const k = b.findIndex(x => x.type === 'sub' && x.text.includes('Задача рекламы')); b.splice(k + 2, 0, { type: 'p', text: N.appendix.p1 }); };
 // §4: rows «Мотивация», «Факторы решения» (texts from the v4 slide)
-const add4 = b => { const t = b.find(x => x.type === 'table'); t.rows.push(...N.motive.table.slice(1)); };
+const add4 = b => { const k = b.findIndex(x => x.type === 'table'); b[k].rows.push(...N.motive.table.slice(1)); b[k].keep = true; b.splice(k + 1, 0, { type: 'p', text: '*допущение' }); };
 // §12: row «Охват и показы | Диагностика | Рекламный кабинет Meta», after the CTR row
-const add12 = b => { const t = b.find(x => x.type === 'table'); const k = t.rows.findIndex(r => r[0].startsWith('CTR')); t.rows.splice(k + 1, 0, N.appendix.kpiRow); };
+const add12 = b => { const t = b.find(x => x.type === 'table'); const k = t.rows.findIndex(r => r[0].startsWith('CTR')); t.rows.splice(k + 1, 0, N.appendix.kpiRow); t.keep = true; };
 
 // ---------- content ----------
 execFileSync('python3', ['-I', path.join(ROOT, 'src/chart_appendix.py'), JSON.stringify(V2[3].chart.slice(1)), path.join(OUT, 'chart_s3.png')]);
@@ -108,7 +108,7 @@ const body = [
   new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: V2[1].title, color: C.cobalt, bold: true })] }),
   new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Команда: ', bold: true }), new TextRun(N.team)] }),
   new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Курс: ', bold: true }), new TextRun(N.course)] }),
-  new Paragraph({ spacing: { after: 360 }, children: [new TextRun({ text: 'Дата: ', bold: true }), new TextRun(N.date)] }),
+  new Paragraph({ spacing: { after: 360 }, children: [new TextRun({ text: 'Дата: ', bold: true }), new TextRun('03.12.2026')] }),
 
   h1('1. Клиент и задача'), ...slide(2, add1),
   h1('2. Проблема и спрос'), ...slide(3),
