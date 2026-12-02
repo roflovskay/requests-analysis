@@ -140,12 +140,17 @@ const body = [
 const doc = new Document({
   creator: N.team, title: 'Приложение к презентации: рекламная стратегия SecureBala',
   styles: {
-    default: { document: { run: { font: FONT, size: 24, color: '000000' }, paragraph: { spacing: { line: 276, lineRule: LineRuleType.AUTO } } } },
-    paragraphStyles: [
-      { id: 'Title', name: 'Title', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 28, bold: true, color: '000000' }, paragraph: { spacing: { before: 0, after: 160 }, keepNext: true } },
-      { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 28, bold: true, color: '000000' }, paragraph: { spacing: { before: 300, after: 120 }, keepNext: true, outlineLevel: 0 } },
-      { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } },
-    ],
+    default: {
+      document: { run: { font: FONT, size: 24, color: '000000' }, paragraph: { spacing: { line: 276, lineRule: LineRuleType.AUTO } } },
+      title: { run: { font: FONT, size: 28, bold: true, color: '000000' }, paragraph: { spacing: { before: 0, after: 160 }, keepNext: true } },
+      heading1: { run: { font: FONT, size: 28, bold: true, color: '000000' }, paragraph: { spacing: { before: 300, after: 120 }, keepNext: true } },
+      heading2: { run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true } },
+      heading3: { run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
+      heading4: { run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
+      heading5: { run: { font: FONT, size: 24, color: '000000' }, paragraph: { spacing: { before: 120, after: 60 }, keepNext: true } },
+      heading6: { run: { font: FONT, size: 24, color: '000000' }, paragraph: { spacing: { before: 120, after: 60 }, keepNext: true } },
+      hyperlink: { run: { color: '000000', underline: {} } },
+    },
   },
   numbering: { config: [
     { reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '–', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 240 } } } }] },
