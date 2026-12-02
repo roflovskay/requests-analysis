@@ -5,16 +5,15 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 rows = json.loads(sys.argv[1]); out = sys.argv[2]
-for f in ('/root/.fonts/Nunito-Regular.ttf', '/root/.fonts/Nunito-ExtraBold.ttf'): fm.fontManager.addfont(f)
-plt.rcParams['font.family'] = 'Nunito'
+plt.rcParams['font.family'] = 'Liberation Serif'   # metric twin of Times New Roman
 labels = [r[0] for r in rows]; vals = [float(r[1].replace(',', '.')) for r in rows]
 fig, ax = plt.subplots(figsize=(7.0, 2.6), dpi=200)
-colors = ['#3047A8'] + ['#AEBBEF'] * (len(vals) - 1)
+colors = ['#404040'] + ['#A6A6A6'] * (len(vals) - 1)
 y = range(len(vals))[::-1]
 ax.barh(list(y), vals, color=colors, height=0.62)
 for yi, v, raw in zip(y, vals, [r[1] for r in rows]):
-    ax.text(v + 0.8, yi, raw, va='center', fontsize=10, color='#0B0D26')
-ax.set_yticks(list(y)); ax.set_yticklabels(labels, fontsize=10, color='#0B0D26')
+    ax.text(v + 0.8, yi, raw, va='center', fontsize=10, color='black')
+ax.set_yticks(list(y)); ax.set_yticklabels(labels, fontsize=10, color='black')
 ax.set_xlim(0, 75); ax.set_xticks([])
 for s in ('top', 'right', 'bottom', 'left'): ax.spines[s].set_visible(False)
 ax.tick_params(left=False)

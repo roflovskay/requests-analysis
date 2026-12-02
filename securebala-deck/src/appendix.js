@@ -4,8 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const {
-  Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType,
-  AlignmentType, ImageRun, LevelFormat, LineRuleType, Footer, PageNumber, BorderStyle, PageBreak, TableLayoutType,
+  Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType,
+  AlignmentType, ImageRun, LevelFormat, LineRuleType, BorderStyle, TableLayoutType,
 } = require('docx');
 const { parse } = require('./parse');
 const { N } = require('./v4');
@@ -14,8 +14,9 @@ const ROOT = path.resolve(__dirname, '..');
 const V2 = parse(path.join(ROOT, 'SecureBala_presentation_v2.md'));
 const OUT = path.join(ROOT, 'appendix');
 const IMG = f => fs.readFileSync(path.join(ROOT, f));
-const C = { cobalt: '3047A8', ink: '0B0D26', pale: 'EEF1FB', line: 'AEBBEF' };
-const PAGE_W = 11906, MARGIN = 1134, TEXT_W = PAGE_W - 2 * MARGIN;   // A4, 2 cm margins
+const FONT = 'Times New Roman';
+const PAGE_W = 11906, ML = 1701, MR = 850, MTB = 1134, TEXT_W = PAGE_W - ML - MR;   // A4: left 3 cm, right 1.5 cm, top/bottom 2 cm
+const lc = t => (t && /^[А-ЯЁ][а-яё]/.test(t)) ? t.charAt(0).toLowerCase() + t.slice(1) : t;   // only ordinary Russian words, not A/B, KPI, Instagram   // header cells and captions start lower-case
 
 // ---------- inline runs ----------
 function runs(src, o = {}) {
@@ -38,22 +39,21 @@ let listId = 0;
 function tableFrom(rows, opt = {}) {
   const ncol = rows[0].length;
   const len = rows[0].map((_, c) => Math.max(...rows.map(r => r[c].replace(/\*/g, '').length)));
-  const weight = len.map((l, c) => Math.max(c === 0 ? 20 : 13, Math.min(l, 50)));
+  const weight = len.map((l, c) => Math.max(c === 0 ? 20 : 16, Math.min(l, 50)));
   const sum = weight.reduce((a, b) => a + b, 0);
   const widths = weight.map(w => Math.floor(TEXT_W * w / sum));
   widths[ncol - 1] += TEXT_W - widths.reduce((a, b) => a + b, 0);
-  const size = opt.size || (ncol >= 6 ? 17 : 19);                      // half-points
-  const border = { style: BorderStyle.SINGLE, size: 4, color: C.line };
+  const size = opt.size || (ncol >= 6 ? 20 : 22);                      // half-points: 10 / 11 pt
+  const border = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
   return new Table({
     width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: widths, layout: TableLayoutType.FIXED,
     rows: rows.map((r, ri) => new TableRow({
       tableHeader: ri === 0, cantSplit: true,
       children: r.map((c, ci) => new TableCell({
         width: { size: widths[ci], type: WidthType.DXA },
-        shading: { type: ShadingType.CLEAR, color: 'auto', fill: ri === 0 ? C.cobalt : (ri % 2 ? 'FFFFFF' : C.pale) },
         borders: { top: border, bottom: border, left: border, right: border },
-        margins: { top: 60, bottom: 60, left: 90, right: 90 },
-        children: [new Paragraph({ keepNext: opt.keep && ri < rows.length - 1, keepLines: true, children: runs(c || ' ', { size, bold: ri === 0 || undefined, color: ri === 0 ? 'FFFFFF' : C.ink }) })],
+        margins: { top: 30, bottom: 30, left: 80, right: 80 },
+        children: [new Paragraph({ keepNext: opt.keep && ri < rows.length - 1, keepLines: true, children: runs((ri === 0 ? lc(c) : c) || ' ', { size, bold: ri === 0 || undefined }) })],
       })),
     })),
   });
@@ -64,7 +64,7 @@ function blocks(list) {
   for (const b of list) {
     if (b.type !== 'num') numInst = null;
     if (b.type === 'table') { out.push(tableFrom(b.rows, { keep: b.keep }), new Paragraph({ spacing: { after: 120 }, children: [] })); continue; }
-    if (b.type === 'sub') out.push(new Paragraph({ spacing: { before: 160, after: 80 }, keepNext: true, children: runs(b.text, { color: C.cobalt }) }));
+    if (b.type === 'sub') out.push(new Paragraph({ spacing: { before: 160, after: 80 }, keepNext: true, children: runs(b.text) }));
     else if (b.type === 'bullet') out.push(new Paragraph({ numbering: { reference: 'bullets', level: 0 }, spacing: { after: 60 }, children: runs(b.text) }));
     else if (b.type === 'num') {
       if (numInst == null) numInst = ++listId;
@@ -75,19 +75,22 @@ function blocks(list) {
 }
 const h1 = t => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] });
 const h2 = t => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(t)] });
-const caption = t => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: t, size: 18, color: '5A6390', italics: true })] });
+const caption = t => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: lc(t), size: 22 })] });
 function image(file, wPx, hPx, type = 'png') {
   return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 60 }, children: [new ImageRun({ type, data: IMG(file), transformation: { width: wPx, height: hPx } })] });
 }
-function imageRow(files, hPx) {
+function imageRow(files, hPx, cap) {
   // a borderless one-row table keeps banners side by side
   const w = Math.floor(TEXT_W / files.length), none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
   return new Table({
     width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: files.map(() => w), layout: TableLayoutType.FIXED,
-    rows: [new TableRow({ children: files.map(([f, ratio]) => new TableCell({
+    rows: [new TableRow({ cantSplit: true, children: files.map(([f, ratio]) => new TableCell({
       width: { size: w, type: WidthType.DXA }, borders: { top: none, bottom: none, left: none, right: none },
-      children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: IMG(f), transformation: { width: Math.round(hPx * ratio), height: hPx } })] })],
-    })) })],
+      children: [new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, children: [new ImageRun({ type: 'png', data: IMG(f), transformation: { width: Math.round(hPx * ratio), height: hPx } })] })],
+    })) }),
+    // caption as a second row of the same table, so it can never be separated from the pictures
+    ...(cap ? [new TableRow({ cantSplit: true, children: [new TableCell({ columnSpan: files.length, width: { size: w * files.length, type: WidthType.DXA }, borders: { top: none, bottom: none, left: none, right: none },
+      children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: lc(cap), size: 22 })] })] })] })] : [])],
   });
 }
 const slide = (n, edit) => { const b = JSON.parse(JSON.stringify(V2[n].blocks)); if (edit) edit(b); return [h2(V2[n].title), ...blocks(b)]; };
@@ -103,9 +106,8 @@ execFileSync('python3', ['-I', path.join(ROOT, 'src/chart_appendix.py'), JSON.st
 const chartQuestion = V2[3].chartCaption.match(/«(.*)»/)[1] + ' (n = 91, несколько ответов)';
 
 const body = [
-  new Paragraph({ alignment: AlignmentType.LEFT, spacing: { after: 120 }, children: [new ImageRun({ type: 'png', data: IMG('assets/logo_glyph_x8.png'), transformation: { width: 56, height: 74 } })] }),
   new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('Приложение к презентации: рекламная стратегия SecureBala')] }),
-  new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: V2[1].title, color: C.cobalt, bold: true })] }),
+  new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: V2[1].title })] }),
   new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Команда: ', bold: true }), new TextRun(N.team)] }),
   new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Курс: ', bold: true }), new TextRun(N.course)] }),
   new Paragraph({ spacing: { after: 360 }, children: [new TextRun({ text: 'Дата: ', bold: true }), new TextRun('03.12.2026')] }),
@@ -124,35 +126,33 @@ const body = [
   h1('9. Медиаплан по неделям'), ...slide(11),
   h1('10. Бюджет'), ...slide(12),
   h1('11. Креатив'), ...slide(13),
-  imageRow([['assets/b1_ru_feed.png', 0.8], ['assets/b2_ru_feed.png', 0.8], ['assets/b3_ru_feed.png', 0.8]], 230), caption('Карусель Instagram, RU (1080×1350)'),
-  imageRow([['appendix/b1_kz_feed.png', 0.8], ['appendix/b2_kz_feed.png', 0.8], ['appendix/b3_kz_feed.png', 0.8]], 230), caption('Карусель Instagram, KZ (1080×1350)'),
+  imageRow([['assets/b1_ru_feed.png', 0.8], ['assets/b2_ru_feed.png', 0.8], ['assets/b3_ru_feed.png', 0.8]], 230, 'Карусель Instagram, RU (1080×1350)'),
+  imageRow([['appendix/b1_kz_feed.png', 0.8], ['appendix/b2_kz_feed.png', 0.8], ['appendix/b3_kz_feed.png', 0.8]], 230, 'Карусель Instagram, KZ (1080×1350)'),
   ...slide(14),
-  imageRow([['assets/b3_kz_print.png', 0.8], ['assets/sticker.png', 1], ['assets/leaflet_ru.png', 1080 / 1528]], 220), caption('Печатный плакат KZ с QR · наклейка «Білемін! Знаю!» · листовка A6 с QR'),
+  imageRow([['assets/b3_kz_print.png', 0.8], ['assets/sticker.png', 1], ['assets/leaflet_ru.png', 1080 / 1528]], 220, 'Печатный плакат KZ с QR · наклейка «Білемін! Знаю!» · листовка A6 с QR'),
   h1('12. KPI и предусловия запуска'), ...slide(15, add12),
   h1('13. Дополнительный челлендж'), ...slide(16), ...slide(17),
   h1('14. Допущения и ограничения'), ...slide(18),
   h1('15. Источники'),
-  new Paragraph({ spacing: { after: 120 }, children: runs(V2[19].header, { size: 20, color: '5A6390' }) }),
-  ...V2[19].sources.map(s => new Paragraph({ spacing: { after: 80 }, children: [new TextRun({ text: s, size: 19 })] })),
+  ...V2[19].sources.map(s => new Paragraph({ spacing: { after: 80 }, children: [new TextRun({ text: s, size: 22 })] })),
 ];
 
 const doc = new Document({
-  creator: 'SecureBala', title: 'Приложение к презентации: рекламная стратегия SecureBala',
+  creator: N.team, title: 'Приложение к презентации: рекламная стратегия SecureBala',
   styles: {
-    default: { document: { run: { font: 'Nunito', size: 21, color: C.ink }, paragraph: { spacing: { line: 288, lineRule: LineRuleType.AUTO } } } },
+    default: { document: { run: { font: FONT, size: 24, color: '000000' }, paragraph: { spacing: { line: 276, lineRule: LineRuleType.AUTO } } } },
     paragraphStyles: [
-      { id: 'Title', name: 'Title', basedOn: 'Normal', next: 'Normal', run: { font: 'Nunito Black', size: 44, color: C.ink }, paragraph: { spacing: { before: 0, after: 160 }, keepNext: true } },
-      { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: 'Nunito Black', size: 32, color: C.cobalt }, paragraph: { spacing: { before: 360, after: 120 }, keepNext: true, outlineLevel: 0 } },
-      { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: 'Nunito ExtraBold', size: 24, color: C.ink }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } },
+      { id: 'Title', name: 'Title', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 28, bold: true, color: '000000' }, paragraph: { spacing: { before: 0, after: 160 }, keepNext: true } },
+      { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 28, bold: true, color: '000000' }, paragraph: { spacing: { before: 300, after: 120 }, keepNext: true, outlineLevel: 0 } },
+      { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } },
     ],
   },
   numbering: { config: [
-    { reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 240 } } } }] },
+    { reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '–', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 240 } } } }] },
     { reference: 'numbers', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 400, hanging: 300 } } } }] },
   ] },
   sections: [{
-    properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN } } },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: 'SecureBala · приложение к презентации · ', size: 16, color: '5A6390' }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '5A6390' })] })] }) },
+    properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: MTB, bottom: MTB, left: ML, right: MR } } },
     children: body,
   }],
 });

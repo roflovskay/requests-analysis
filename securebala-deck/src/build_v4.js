@@ -230,12 +230,11 @@ const TOP = 2.45;          // content start under the dialog title
     T[4].nums.forEach(([num, label], i) => {
       panel(s, x, TOP, ws[i], 2.35);
       tx(s, num, { x: x + 0.3, y: TOP + 0.35, w: ws[i] - 0.6, h: 0.9 }, { face: F.black, size: 36, color: C.lime, valign: 'middle' });
-      tx(s, label, { x: x + 0.3, y: TOP + 1.35, w: ws[i] - 0.6, h: 0.9 }, { size: 18 });
+      tx(s, label.replace(/\*$/, ''), { x: x + 0.3, y: TOP + 1.35, w: ws[i] - 0.6, h: 0.9 }, { size: 18 });   // team edit: no footnote on the slide
       x += ws[i] + gap;
     });
     pbox(s, M, TOP + 2.65, W - 2 * M, 1.15); stripe(s, M, TOP + 2.65, W - 2 * M);
     tx(s, T[4].line, { x: M + 0.4, y: TOP + 2.7, w: W - 2 * M - 0.8, h: 1.1 }, { size: 20, color: C.dtext, valign: 'middle', refColor: C.name });
-    hint(s, T[4].note, 16);
   }
 
   // ===== 6 competitors
