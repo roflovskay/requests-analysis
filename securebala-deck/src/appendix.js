@@ -8,6 +8,7 @@ const {
   AlignmentType, ImageRun, LevelFormat, LineRuleType, Footer, PageNumber, BorderStyle, PageBreak, TableLayoutType,
 } = require('docx');
 const { parse } = require('./parse');
+const { N } = require('./v4');
 
 const ROOT = path.resolve(__dirname, '..');
 const V2 = parse(path.join(ROOT, 'SecureBala_presentation_v2.md'));
@@ -89,7 +90,13 @@ function imageRow(files, hPx) {
     })) })],
   });
 }
-const slide = n => [h2(V2[n].title), ...blocks(V2[n].blocks)];
+const slide = (n, edit) => { const b = JSON.parse(JSON.stringify(V2[n].blocks)); if (edit) edit(b); return [h2(V2[n].title), ...blocks(b)]; };
+// §1: paragraph after «Задача рекламы» (its text is the last block of slide 2)
+const add1 = b => { const k = b.findIndex(x => x.type === 'sub' && x.text.includes('Задача рекламы')); b.splice(k + 2, 0, { type: 'p', text: N.appendix.p1 }); };
+// §4: rows «Мотивация», «Факторы решения» (texts from the v4 slide)
+const add4 = b => { const t = b.find(x => x.type === 'table'); t.rows.push(...N.motive.table.slice(1)); };
+// §12: row «Охват и показы | Диагностика | Рекламный кабинет Meta», after the CTR row
+const add12 = b => { const t = b.find(x => x.type === 'table'); const k = t.rows.findIndex(r => r[0].startsWith('CTR')); t.rows.splice(k + 1, 0, N.appendix.kpiRow); };
 
 // ---------- content ----------
 execFileSync('python3', ['-I', path.join(ROOT, 'src/chart_appendix.py'), JSON.stringify(V2[3].chart.slice(1)), path.join(OUT, 'chart_s3.png')]);
@@ -98,13 +105,16 @@ const chartQuestion = V2[3].chartCaption.match(/«(.*)»/)[1] + ' (n = 91, не�
 const body = [
   new Paragraph({ alignment: AlignmentType.LEFT, spacing: { after: 120 }, children: [new ImageRun({ type: 'png', data: IMG('assets/logo_glyph_x8.png'), transformation: { width: 56, height: 74 } })] }),
   new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('Приложение к презентации: рекламная стратегия SecureBala')] }),
-  new Paragraph({ spacing: { after: 360 }, children: [new TextRun({ text: V2[1].title, color: C.cobalt, bold: true })] }),
+  new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: V2[1].title, color: C.cobalt, bold: true })] }),
+  new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Команда: ', bold: true }), new TextRun(N.team)] }),
+  new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Курс: ', bold: true }), new TextRun(N.course)] }),
+  new Paragraph({ spacing: { after: 360 }, children: [new TextRun({ text: 'Дата: ', bold: true }), new TextRun(N.date)] }),
 
-  h1('1. Клиент и задача'), ...slide(2),
+  h1('1. Клиент и задача'), ...slide(2, add1),
   h1('2. Проблема и спрос'), ...slide(3),
   image('appendix/chart_s3.png', 600, 223), caption(chartQuestion),
   h1('3. Рынок и конкуренты'), ...slide(4),
-  h1('4. Целевая аудитория'), ...slide(5),
+  h1('4. Целевая аудитория'), ...slide(5, add4),
   h1('5. Позиционирование и Big Idea'), ...slide(6),
   image('appendix/map.png', 600, 264), caption('Карта позиционирования (слайд 7 презентации)'),
   ...slide(7),
@@ -118,7 +128,7 @@ const body = [
   imageRow([['appendix/b1_kz_feed.png', 0.8], ['appendix/b2_kz_feed.png', 0.8], ['appendix/b3_kz_feed.png', 0.8]], 230), caption('Карусель Instagram, KZ (1080×1350)'),
   ...slide(14),
   imageRow([['assets/b3_kz_print.png', 0.8], ['assets/sticker.png', 1], ['assets/leaflet_ru.png', 1080 / 1528]], 220), caption('Печатный плакат KZ с QR · наклейка «Білемін! Знаю!» · листовка A6 с QR'),
-  h1('12. KPI и предусловия запуска'), ...slide(15),
+  h1('12. KPI и предусловия запуска'), ...slide(15, add12),
   h1('13. Дополнительный челлендж'), ...slide(16), ...slide(17),
   h1('14. Допущения и ограничения'), ...slide(18),
   h1('15. Источники'),
