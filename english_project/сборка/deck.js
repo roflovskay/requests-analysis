@@ -15,7 +15,8 @@ const SZ = { oval_pencil: [745, 505], oval_marker: [918, 459], arrow_down: [509,
   torn_strip: [576, 216], torn_sheet: [464, 568], tape_white: [664, 271], tape_beige: [1079, 324], paper_lined: [508, 367], note_gray_tape: [784, 785], paper_grid_clip: [664, 865],
   binder_page: [799, 865], clip_binder: [353, 433], pin_halftone: [305, 403], pin_silver: [333, 338], clock_halftone: [638, 875], laptop_halftone: [943, 841], phone_hand: [1057, 1057],
   phone_arm: [624, 1154], people_table: [735, 417], people_coffee: [187, 801], people_typewriter: [941, 840], bubble_light: [505, 128], bubble_oasis: [505, 128],
-  paint_block: [1812, 2560], paint_block_wide: [2560, 1812], cyan_panel: [1800, 2160] };
+  paint_block: [1812, 2560], paint_block_wide: [2560, 1812], cyan_panel: [1800, 2160],
+  print_meeting: [1500, 1150], print_typewriter: [1150, 1150], print_chair: [1300, 1000], print_photographer: [900, 1200] };
 const put = (s, name, x, y, w, o = {}) => { const [pw, ph] = SZ[name]; const h = w * ph / pw; IMG(s, name + (name === 'cyan_panel' ? '.jpg' : '.png'), Object.assign({ x, y, w, h }, o)); return h; };
 const putH = (s, name, x, y, h, o = {}) => { const [pw, ph] = SZ[name]; return put(s, name, x, y, h * pw / ph, o); };
 function slide(bg) { const s = pres.addSlide(); s.background = { path: TEX + bg + '.jpg' }; return s; }
@@ -24,14 +25,14 @@ const title = (s, text, o = {}) => T(s, text.toUpperCase(), Object.assign({ x: L
 
 // 1 — title
 { const s = slide('paper_a');
-  put(s, 'cyan_panel', 7.75, 0.55, 4.85, { rotate: 2 });
-  put(s, 'tape_beige', 9.0, 0.28, 2.3, { rotate: -4 });
-  put(s, 'clock_halftone', 6.85, 3.85, 2.1, { rotate: -8 });
+  put(s, 'print_meeting', 7.15, 0.95, 5.7, { rotate: 2.5 });
+  put(s, 'tape_beige', 9.15, 0.62, 2.1, { rotate: -5 });
+  put(s, 'clock_halftone', 6.55, 4.15, 1.95, { rotate: -10 });
   T(s, 'B2 English Final Research Project', { x: L, y: 0.6, w: 6.5, h: 0.35, fontSize: 15, color: C.oasis, bold: true });
   T(s, [{ text: 'AVOIDING', options: { breakLine: true } }, { text: 'MISTAKES', options: { color: C.oasis } }, { text: ' IN', options: { breakLine: true } }, { text: 'STUDENT PROJECTS', options: { breakLine: true } }, { text: 'AND EVENTS', options: {} }],
     { x: L, y: 1.15, w: 6.9, h: 4.0, fontFace: HEAD, fontSize: 76, lineSpacingMultiple: 0.88 });
   put(s, 'oval_marker', L - 0.4, 1.62, 3.75);
-  T(s, 'What goes wrong in group work and how to prevent it', { x: L, y: 5.45, w: 5.6, h: 0.8, fontSize: 18, color: C.royal });
+  T(s, 'What goes wrong in group work and how to prevent it', { x: L, y: 5.75, w: 5.6, h: 0.8, fontSize: 18, color: C.royal });
   T(s, 'Dameliya Kaziyeva, Amina Tuyakbayeva', { x: L, y: 6.85, w: 6, h: 0.35, fontSize: 14, color: C.noir, bold: true }); }
 
 // 2 — introduction
@@ -68,9 +69,10 @@ const title = (s, text, o = {}) => T(s, text.toUpperCase(), Object.assign({ x: L
   T(s, '15', { x: 6.3, y: 1.85, w: 2.0, h: 1.9, fontFace: HEAD, fontSize: 150, color: C.oasis });
   T(s, 'students: 7 first-year, 3 second-year, 5 third-year', { x: 8.15, y: 2.45, w: 4.4, h: 1.0, fontSize: 18 });
   T(s, 'Majors: marketing, psychology, data science, finance and others', { x: 6.4, y: 4.0, w: 6.2, h: 0.8, fontSize: 17 });
-  put(s, 'note_gray_tape', 9.4, 4.65, 2.5, { rotate: 4 });
-  T(s, 'Small sample, so the results are limited', { x: 9.7, y: 5.45, w: 1.95, h: 1.4, fontSize: 15, rotate: 4, bold: true, color: C.royal });
-  put(s, 'laptop_halftone', 6.25, 4.85, 2.55, { rotate: -5 });
+  put(s, 'print_typewriter', 6.35, 4.85, 2.4, { rotate: -4 });
+  put(s, 'tape_white', 7.0, 4.66, 1.2, { rotate: 6 });
+  put(s, 'note_gray_tape', 8.6, 4.95, 2.45, { rotate: 5 });
+  T(s, 'Small sample, so the results are limited', { x: 8.9, y: 5.75, w: 1.95, h: 1.4, fontSize: 15, rotate: 4, bold: true, color: C.royal });
   folio(s, 3); }
 
 // 4 — findings 1 and 2: hand-made bar list + quotes as chat messages on a phone
@@ -137,8 +139,10 @@ const title = (s, text, o = {}) => T(s, text.toUpperCase(), Object.assign({ x: L
   const pts = ['Most mistakes come from time and communication.', 'Money was rarely the problem: only 1 of 15 students chose it.', 'A buffer, a shared board and a peer check can help avoid many mistakes.'];
   pts.forEach((t, i) => { const y = 2.2 + i * 1.35;
     T(s, String(i + 1).padStart(2, '0'), { x: 1.25, y, w: 0.9, h: 0.7, fontFace: HEAD, fontSize: 44, color: C.adv });
-    T(s, t, { x: 2.3, y: y + 0.1, w: 9.6, h: 1.0, fontSize: 22, color: C.paper }); });
-  put(s, 'oval_pencil', 8.47, 3.24, 1.75);
+    const runs = i === 1 ? [{ text: 'Money was rarely the problem: only ' }, { text: '1 of 15', options: { bold: true, color: C.float } }, { text: ' students chose it.' }].map(r => ({ text: r.text, options: r.options || {} })) : t;
+    T(s, runs, { x: 2.3, y: y + 0.1, w: 6.7, h: 1.1, fontSize: 21, color: C.paper }); });
+  put(s, 'print_chair', 9.2, 2.35, 3.55, { rotate: 4 });
+  put(s, 'tape_white', 10.3, 2.1, 1.4, { rotate: -3 });
   put(s, 'clip_binder', 11.4, -0.05, 1.0, { rotate: 8 });
   T(s, '07 / 08', { x: R - 2.0, y: 6.45, w: 1.4, h: 0.3, fontSize: 12, color: C.float, align: 'right' }); }
 
